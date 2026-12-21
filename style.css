@@ -1,0 +1,351 @@
+:root {
+  --bg: #050505;
+  --card: #111111;
+  --border: #2a2a2a;
+  --text: #f5f5f5;
+  --muted: #8f8f8f;
+  --white: #ffffff;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  display: flex;
+  justify-content: center;
+  padding: 14px 14px 36px;
+}
+
+.app {
+  width: 100%;
+  max-width: 440px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Header */
+.hdr {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 2px;
+}
+
+.hdr-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+}
+
+.hdr-sub {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.hdr-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pill-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  border: 1px solid var(--border);
+  background: var(--card);
+}
+
+.pill-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #555;
+}
+
+.pill-status.connected .pill-dot {
+  background: #ffffff;
+  box-shadow: 0 0 8px #ffffff;
+}
+
+.icon-btn {
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.icon-btn:active { transform: scale(0.96); }
+
+/* Cards */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 14px;
+}
+
+.card-title {
+  margin: 0 0 10px;
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--muted);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* Live Pet Telemetry Panel */
+.status-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.pet-badge-main {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+}
+
+.pet-meta-line {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.weather-chip {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid #3a3a3a;
+  background: #0a0a0a;
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.vit-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12.5px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.vit-track {
+  width: 100%;
+  height: 14px;
+  background: #050505;
+  border: 1.5px solid #ffffff;
+  border-radius: 999px;
+  padding: 2px;
+  overflow: hidden;
+}
+
+.vit-fill {
+  height: 100%;
+  width: 0%;
+  background: #ffffff;
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+.mem-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.mem-box {
+  background: #080808;
+  border: 1px solid #262626;
+  border-radius: 12px;
+  padding: 8px 6px;
+  text-align: center;
+}
+
+.mem-lbl {
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 0.6px;
+}
+
+.mem-val {
+  font-size: 15px;
+  font-weight: 800;
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Touch Action Grids */
+.primary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 9px;
+}
+
+.chip-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.weather-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+
+button.act-btn {
+  background: #1a1a1a;
+  color: #ffffff;
+  border: 1px solid #353535;
+  border-radius: 14px;
+  padding: 13px 10px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.08s ease, background 0.12s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+button.act-btn span.sub {
+  font-size: 10.5px;
+  font-weight: 500;
+  color: #9e9e9e;
+}
+
+button.act-btn.hero {
+  background: #ffffff;
+  color: #000000;
+  border-color: #ffffff;
+}
+
+button.act-btn.hero span.sub {
+  color: #404040;
+}
+
+button.act-btn:active {
+  transform: scale(0.95);
+}
+
+button.mini-btn {
+  background: #181818;
+  color: #f0f0f0;
+  border: 1px solid #323232;
+  border-radius: 12px;
+  padding: 10px 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.08s ease, background 0.12s ease;
+}
+
+button.mini-btn:active {
+  transform: scale(0.95);
+  background: #ffffff;
+  color: #000000;
+}
+
+/* Settings Drawer */
+.settings-panel {
+  display: none;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.settings-panel.open {
+  display: flex;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+input, select {
+  width: 100%;
+  background: #080808;
+  color: #ffffff;
+  border: 1px solid #333333;
+  border-radius: 10px;
+  padding: 9px 10px;
+  font-size: 13px;
+  outline: none;
+}
+
+input:focus, select:focus {
+  border-color: #ffffff;
+}
+
+.btn-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.btn-save {
+  flex: 1;
+  background: #ffffff;
+  color: #000000;
+  border: none;
+  border-radius: 12px;
+  padding: 10px;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.btn-secondary {
+  background: #1d1d1d;
+  color: #ffffff;
+  border: 1px solid #3a3a3a;
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.log-strip {
+  background: #070707;
+  border: 1px solid #222222;
+  border-radius: 12px;
+  padding: 9px 11px;
+  font-family: Consolas, monospace;
+  font-size: 11px;
+  color: #bdbdbd;
+  max-height: 96px;
+  overflow-y: auto;
+  line-height: 1.45;
+}

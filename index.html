@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#050505" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ESP-Pet" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png" />
+  <title>ESP-Pet Remote (Firebase PWA)</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="app">
+    <header class="hdr">
+      <div>
+        <h1 class="hdr-title">ESP-PET REMOTE</h1>
+        <div class="hdr-sub" id="topicSubtitle">Chưa kết nối Firebase</div>
+      </div>
+      <div class="hdr-actions">
+        <span class="pill-status" id="connPill">
+          <span class="pill-dot"></span>
+          <span id="connText">Offline</span>
+        </span>
+        <button class="icon-btn" id="btnInstallPwa" style="display:none; background:#fff; color:#000; border-color:#fff;">Cài App</button>
+        <button class="icon-btn" id="btnToggleSettings">Cài đặt</button>
+      </div>
+    </header>
+
+    <!-- CAI DAT FIREBASE (Luu cuc bo trong localStorage cua dien thoai, KHONG luu tren GitHub!) -->
+    <section class="card settings-panel" id="settingsPanel">
+      <h2 class="card-title">
+        <span>Kết nối Firebase Realtime DB (Lưu trên máy bạn)</span>
+      </h2>
+
+      <div class="field">
+        <label>Chế độ kết nối</label>
+        <select id="selMode">
+          <option value="firebase">Firebase Realtime Database (4G mọi nơi · Không bao giờ ngủ)</option>
+          <option value="local">Test nhanh nội bộ PC (Không cần tạo Firebase)</option>
+        </select>
+      </div>
+
+      <div class="field" id="grpDbUrl">
+        <label>Firebase Database URL (mặc định dự án esp-pet-remote)</label>
+        <input id="inpDbUrl" type="url" placeholder="https://esp-pet-remote-default-rtdb.asia-southeast1.firebasedatabase.app" />
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label>Device Secret Key (Khớp với ESP32-S3 / PC Sim)</label>
+          <input id="inpDeviceKey" type="text" placeholder="vd: pet-9x8k2m7q" />
+        </div>
+        <div class="field" style="flex:0 0 auto; align-self:flex-end;">
+          <button class="icon-btn" id="btnGenKey" type="button" style="height:37px;">Tạo mã</button>
+        </div>
+      </div>
+
+      <div class="field" id="grpAuthToken">
+        <label>Auth Token (Tùy chọn — để trống nếu dùng Secret Key Rules)</label>
+        <input id="inpAuthToken" type="password" placeholder="Không bắt buộc" />
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-save" id="btnConnect">Lưu &amp; Kết nối</button>
+        <button class="btn-secondary" id="btnDisconnect">Ngắt</button>
+      </div>
+    </section>
+
+    <!-- TRANG THAI TRUC TIEP TU PET -->
+    <section class="card">
+      <h2 class="card-title">
+        <span>Trạng thái Pet trực tiếp</span>
+        <span id="lastSeenText">Chờ tín hiệu...</span>
+      </h2>
+
+      <div class="status-top">
+        <div>
+          <div class="pet-badge-main" id="petFormState">---</div>
+          <div class="pet-meta-line" id="petEmotionLine">Cảm xúc: ---</div>
+        </div>
+        <div class="weather-chip" id="petWeatherChip">--° · ---</div>
+      </div>
+
+      <div class="vit-row">
+        <span>♥ Thanh tự sống</span>
+        <span id="petVitText">--%</span>
+      </div>
+      <div class="vit-track">
+        <div class="vit-fill" id="petVitFill"></div>
+      </div>
+
+      <div class="mem-row">
+        <div class="mem-box">
+          <div class="mem-lbl">FLASH</div>
+          <div class="mem-val" id="memFlash">--%</div>
+        </div>
+        <div class="mem-box">
+          <div class="mem-lbl">PSRAM</div>
+          <div class="mem-val" id="memPsram">--%</div>
+        </div>
+        <div class="mem-box">
+          <div class="mem-lbl">SRAM</div>
+          <div class="mem-val" id="memSram">--%</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- THAO TAC CHINH (THAY THE NUT BOOT) -->
+    <section class="card">
+      <h2 class="card-title">
+        <span>Thao tác chính (Thay nút BOOT)</span>
+      </h2>
+      <div class="primary-grid">
+        <button class="act-btn hero" data-cmd="FEED">
+          <span class="act-title">♥ Cho ăn / Gõ trứng</span>
+          <span class="act-sub">Tương đương bấm BOOT 1 lần (+25% tim)</span>
+        </button>
+        <button class="act-btn" data-cmd="HATCH">
+          <span class="act-title">✦ Nở trứng ngay</span>
+          <span class="act-sub">Hiệu ứng nền đen full</span>
+        </button>
+        <button class="act-btn" data-cmd="POMODORO">
+          <span class="act-title">◷ Pomodoro 25p</span>
+          <span class="act-sub">Bắt đầu tập trung</span>
+        </button>
+        <button class="act-btn" data-cmd="SLEEP_TOGGLE">
+          <span class="act-title">☾ Ngủ / Thức</span>
+          <span class="act-sub">Thay giữ BOOT &gt;2s</span>
+        </button>
+        <button class="act-btn" data-cmd="REVIVE">
+          <span class="act-title">↺ Về Trứng / Hồi sinh</span>
+          <span class="act-sub">Reset trứng mới 85%</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- CU CHI & BIEU CAM MAT -->
+    <section class="card">
+      <h2 class="card-title">
+        <span>Cử chỉ &amp; Đôi mắt (Layer 2)</span>
+      </h2>
+      <div class="chip-grid" style="margin-bottom: 10px;">
+        <button class="chip-btn" data-cmd="BLINK">Chớp mắt</button>
+        <button class="chip-btn" data-gesture="WINK">Nháy mắt</button>
+        <button class="chip-btn" data-gesture="CURIOUS">Tò mò</button>
+        <button class="chip-btn" data-gesture="SHY">Ngại ngùng</button>
+        <button class="chip-btn" data-gesture="BOUNCE">Nhảy vui</button>
+        <button class="chip-btn" data-gesture="SHIVER">Run rẩy</button>
+      </div>
+      <div class="chip-grid">
+        <button class="chip-btn" data-emotion="AUTO">Tự động</button>
+        <button class="chip-btn" data-emotion="HAPPY">Vui vẻ</button>
+        <button class="chip-btn" data-emotion="EXCITED">Phấn khích</button>
+        <button class="chip-btn" data-emotion="SAD">Buồn bã</button>
+        <button class="chip-btn" data-emotion="HUNGRY">Đói bụng</button>
+        <button class="chip-btn" data-emotion="SLEEPY">Buồn ngủ</button>
+      </div>
+    </section>
+
+    <!-- BONG BONG THOI TIET (LAYER 3) -->
+    <section class="card">
+      <h2 class="card-title">
+        <span>Bong bóng thời tiết (Layer 3)</span>
+      </h2>
+      <div class="chip-grid">
+        <button class="chip-btn" data-weather="NIGHT">Đêm (Trăng)</button>
+        <button class="chip-btn" data-weather="SUNNY">Nắng</button>
+        <button class="chip-btn" data-weather="CLOUDY">Mây</button>
+        <button class="chip-btn" data-weather="RAINY">Mưa</button>
+        <button class="chip-btn" data-weather="STORM">Giông</button>
+        <button class="chip-btn" data-cmd="MORPH">Chuyển cảnh</button>
+      </div>
+    </section>
+
+    <!-- NHAT KY LENH -->
+    <section class="card">
+      <h2 class="card-title">
+        <span>Nhật ký lệnh gửi đi</span>
+      </h2>
+      <div class="log-strip" id="logStrip"></div>
+    </section>
+  </main>
+
+  <script src="app.js?v=7"></script>
+</body>
+</html>
