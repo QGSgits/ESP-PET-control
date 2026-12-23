@@ -61,16 +61,13 @@ def vertical_gradient(img, stops):
             px[x, y] = col
 
 
-def draw_soft_vignette(img, center_dark=0.22):
-    """Subtle darkening around Pet zone (x=72, y=80) so white-outline Pet pops crisply!"""
+def draw_soft_vignette(img, center_dark=0.20):
+    """Subtle darkening around Pet zone (x=72, y=80) so white-outline Pet pops crisply (NO right HUD band!)."""
     px = img.load()
     for y in range(H):
         for x in range(W):
-            d = math.hypot((x - 72) / 56.0, (y - 80) / 48.0)
-            # Gentle dark halo right behind pet + darker right HUD strip
+            d = math.hypot((x - 72) / 54.0, (y - 80) / 46.0)
             k = 1.0 - center_dark * max(0.0, 1.0 - d)
-            if x >= 118:
-                k *= 0.72
             r, g, b = px[x, y]
             px[x, y] = (int(r * k), int(g * k), int(b * k))
 
