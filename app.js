@@ -28,6 +28,8 @@
   const inpDbUrl = document.getElementById("inpDbUrl");
   const inpDeviceKey = document.getElementById("inpDeviceKey");
   const inpAuthToken = document.getElementById("inpAuthToken");
+  const inpGithubRepo = document.getElementById("inpGithubRepo");
+  const travelCountSub = document.getElementById("travelCountSub");
   const btnGenKey = document.getElementById("btnGenKey");
   const logStrip = document.getElementById("logStrip");
 
@@ -87,6 +89,7 @@
       dbUrl: normalizeDbUrl(urlDb || saved.dbUrl || DEFAULT_FIREBASE_URL),
       deviceKey: sanitizeKey(params.get("key") || params.get("id") || saved.deviceKey || "pet01") || "pet01",
       authToken: saved.authToken || "",
+      githubRepo: saved.githubRepo || "",
     };
   }
 
@@ -96,6 +99,7 @@
       dbUrl: normalizeDbUrl(inpDbUrl.value),
       deviceKey: sanitizeKey(inpDeviceKey.value) || "pet01",
       authToken: inpAuthToken.value.trim(),
+      githubRepo: (inpGithubRepo ? inpGithubRepo.value.trim() : ""),
     };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
   }
@@ -111,6 +115,7 @@
     inpDbUrl.value = cfg.dbUrl;
     inpDeviceKey.value = cfg.deviceKey;
     inpAuthToken.value = cfg.authToken;
+    if (inpGithubRepo) inpGithubRepo.value = cfg.githubRepo;
     syncModeVisibility();
   }
 
@@ -214,6 +219,7 @@
       setConnState(true, "Online");
       settingsPanel.classList.remove("open");
       log("Da ket noi Firebase Realtime! (Tu dong dong bo khi Pet cap nhat)");
+      syncTravelCatalog();
 
       // Fallback if browser doesn't expose ReadableStream
       if (!res.body || !res.body.getReader) {
@@ -283,6 +289,95 @@
     } catch (_) {}
   }
 
+  // -------------------------------------------------------------------
+  // Dynamic GitHub Background Counter -> Syncs max count to Firebase!
+  // (Never hardcoded on board: counts 1.png, 2.png, ... automatically)
+  // -------------------------------------------------------------------
+  async function detectBackgroundCount() {
+    const bgBaseUrl = new URL("./backgrounds/", window.location.href).href.replace(/\/+$/, "");
+
+    // 1. Try GitHub Contents API if running on GitHub Pages or repo configured
+    let ownerRepo = (cfg.githubRepo || "").replace(/^https?:\/\/github\.com\//i, "").replace(/\/+$/, "");
+    let subPath = "backgrounds";
+    if (!ownerRepo && /\.github\.io$/i.test(window.location.hostname)) {
+      const owner = window.location.hostname.replace(/\.github\.io$/i, "");
+      const segs = window.location.pathname.split("/").filter(Boolean);
+      if (segs.length >= 1) {
+        const repo = segs[0];
+        ownerRepo = `${owner}/${repo}`;
+        // Compute path inside repo (e.g. remote_web/backgrounds or backgrounds)
+        const dirSegs = segs.slice(1).filter((s) => !s.endsWith(".html"));
+        subPath = [...dirSegs, "backgrounds"].join("/");
+      }
+    }
+
+    if (ownerRepo && ownerRepo.includes("/")) {
+      try {
+        const apiUrl = `https://api.github.com/repos/${ownerRepo}/contents/${subPath}`;
+        const res = await fetch(apiUrl, { headers: { Accept: "application/vnd.github+json" } });
+        if (res.ok) {
+          const items = await res.json();
+          if (Array.isArray(items)) {
+            const nums = items
+              .map((it) => {
+                const m = String(it.name || "").match(/^(\d+)\.png$/i);
+                return m ? Number(m[1]) : 0;
+              })
+              .filter((n) => n > 0);
+            if (nums.length > 0) {
+              return { bgCount: Math.max(...nums), bgBaseUrl, source: "github_api" };
+            }
+          }
+        }
+      } catch (_) {}
+    }
+
+    // 2. Universal HTTP probe fallback (1.png, 2.png, ... until first 404)
+    let count = 0;
+    for (let k = 1; k <= 99; k++) {
+      try {
+        const res = await fetch(`${bgBaseUrl}/${k}.png`, { method: "HEAD", cache: "no-store" });
+        if (!res.ok) break;
+        count = k;
+      } catch (_) {
+        break;
+      }
+    }
+    return { bgCount: count, bgBaseUrl, source: "http_probe" };
+  }
+
+  async function syncTravelCatalog() {
+    const info = await detectBackgroundCount();
+    if (!info || info.bgCount <= 0) return;
+
+    if (travelCountSub) {
+      travelCountSub.textContent = `Đã đếm ${info.bgCount} nền văn hóa (${info.source === "github_api" ? "GitHub API" : "Auto-scan"})`;
+    }
+
+    const payload = {
+      bgCount: info.bgCount,
+      bgBaseUrl: info.bgBaseUrl,
+      updatedAt: Date.now(),
+    };
+
+    if (cfg.mode === "local") {
+      if (localChan) localChan.postMessage({ type: "TRAVEL_META", data: payload });
+      log(`Da dong bo kho du lich (Local): ${info.bgCount} file nen.`);
+      return;
+    }
+
+    try {
+      const res = await fetch(buildFirebaseUrl("travel"), {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (res.ok) {
+        log(`Da dem & cap nhat len Firebase: ${info.bgCount} nen du lich (${info.source}).`);
+      }
+    } catch (_) {}
+  }
+
   function startFirebasePolling() {
     fetchStatusOnce();
     pollTimer = setInterval(fetchStatusOnce, 2000);
@@ -308,6 +403,7 @@
     settingsPanel.classList.remove("open");
     log(`Da mo kenh noi bo PC (Key: ${cfg.deviceKey}). Hay bat che do 'Local PC' o PC Simulator!`);
     localChan.postMessage({ type: "CMD", data: { seq: Date.now(), cmd: "PING", val: "" } });
+    syncTravelCatalog();
   }
 
   function connectActive() {

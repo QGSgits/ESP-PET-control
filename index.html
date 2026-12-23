@@ -64,6 +64,11 @@
         <input id="inpAuthToken" type="password" placeholder="Không bắt buộc" />
       </div>
 
+      <div class="field">
+        <label>GitHub Repo chứa ảnh du lịch (Tự nhận khi chạy trên GitHub Pages)</label>
+        <input id="inpGithubRepo" type="text" placeholder="vd: ten-github/ESP-pet (tự đếm file trong backgrounds/)" />
+      </div>
+
       <div class="btn-row">
         <button class="btn-save" id="btnConnect">Lưu &amp; Kết nối</button>
         <button class="btn-secondary" id="btnDisconnect">Ngắt</button>
@@ -135,6 +140,10 @@
           <span class="act-title">↺ Về Trứng / Hồi sinh</span>
           <span class="act-sub">Reset trứng mới 85%</span>
         </button>
+        <button class="act-btn" data-cmd="TRAVEL" style="grid-column: span 2;">
+          <span class="act-title">✈ Du lịch Thế giới ngay</span>
+          <span class="act-sub" id="travelCountSub">Quay Trái đất 3D &amp; tải nền văn hóa từ GitHub</span>
+        </button>
       </div>
     </section>
 
@@ -185,6 +194,6 @@
     </section>
   </main>
 
-  <script src="app.js?v=7"></script>
+  <script src="app.js?v=8"></script>
 </body>
 </html>

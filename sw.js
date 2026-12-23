@@ -3,12 +3,12 @@
  * - Caches static app shell for instant mobile launch & Android/iOS Home Screen install.
  * - Always bypasses cache for Firebase Realtime Database requests so telemetry is live.
  */
-const CACHE_NAME = "esp-pet-pwa-v7";
+const CACHE_NAME = "esp-pet-pwa-v8";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
   "./style.css",
-  "./app.js?v=7",
+  "./app.js?v=8",
   "./manifest.json",
   "./icon.svg",
   "./icon-192.png",
@@ -35,7 +35,9 @@ self.addEventListener("fetch", (event) => {
   if (
     event.request.method !== "GET" ||
     url.includes("firebasedatabase.app") ||
-    url.includes("firebaseio.com")
+    url.includes("firebaseio.com") ||
+    url.includes("api.github.com") ||
+    url.includes("/backgrounds/")
   ) {
     return;
   }
