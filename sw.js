@@ -3,12 +3,12 @@
  * - Caches static app shell for instant mobile launch & Android/iOS Home Screen install.
  * - Always bypasses cache for Firebase Realtime Database requests so telemetry is live.
  */
-const CACHE_NAME = "esp-pet-pwa-v9";
+const CACHE_NAME = "esp-pet-pwa-v10";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
   "./style.css",
-  "./app.js?v=9",
+  "./app.js?v=10",
   "./manifest.json",
   "./icon.svg",
   "./icon-192.png",
