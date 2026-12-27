@@ -41,6 +41,7 @@
   const memFlash = document.getElementById("memFlash");
   const memPsram = document.getElementById("memPsram");
   const memSram = document.getElementById("memSram");
+  const memChipTemp = document.getElementById("memChipTemp");
   const lastSeenText = document.getElementById("lastSeenText");
 
   let cfg = loadConfig();
@@ -169,6 +170,16 @@
     memFlash.textContent = d.flash !== undefined ? `${d.flash}%` : "--%";
     memPsram.textContent = d.psram !== undefined ? `${d.psram}%` : "--%";
     memSram.textContent = d.sram !== undefined ? `${d.sram}%` : "--%";
+    if (memChipTemp) {
+      if (d.chipTemp !== undefined && Number.isFinite(Number(d.chipTemp))) {
+        const tc = Number(d.chipTemp);
+        memChipTemp.textContent = `${tc.toFixed(1)}°C`;
+        memChipTemp.style.color = tc >= 75 ? "#ff6b6b" : tc >= 62 ? "#ffd166" : "";
+      } else {
+        memChipTemp.textContent = "--°C";
+        memChipTemp.style.color = "";
+      }
+    }
 
     if (d.ts) {
       const dt = new Date(Number(d.ts));
